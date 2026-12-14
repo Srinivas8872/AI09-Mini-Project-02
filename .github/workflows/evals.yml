@@ -1,4 +1,4 @@
-﻿name: AI09 Evaluation Checks
+name: AI09 Evaluation Checks
 
 on:
   push:
@@ -6,14 +6,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  security-evaluation:
+  evaluation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install MCP
-        run: pip install "mcp==2.3.0"
-      - name: Check security evaluation source
-        run: python -m py_compile evals/test_security.py mcp/bridge.py
+
+      - name: Check Python syntax
+        run: python -m py_compile evals/ci_checks.py agent/helpdesk_agent.py mcp/bridge.py
+
+      - name: Run CI evaluation with 75% threshold
+        run: python evals/ci_checks.py

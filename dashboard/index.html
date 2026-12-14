@@ -1,24 +1,47 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>AI09 Agent Observability</title>
+<html>
+<head>
+<meta charset="utf-8">
+<title>AI09 Agent Observability</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f3f5f9;margin:35px;color:#202938}
-h1{color:#183b65}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+h1{color:#183b65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
 .card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 8px #0001}
 .value{font-size:28px;font-weight:bold;margin-top:12px}
 table{width:100%;background:white;border-collapse:collapse;margin-top:25px}
 td,th{padding:13px;border-bottom:1px solid #ddd;text-align:left}
 .note{color:#596579;margin-top:20px}
-</style></head><body>
+</style>
+</head>
+<body>
 <h1>AI09 Helpdesk Agent - Observability Dashboard</h1>
-<p>Metrics generated from recorded evaluation runs.</p>
+<p>Metrics generated from recorded evaluation runs and LLM token logs.</p>
+
 <div class="grid">
 <div class="card">Success Rate<div class="value">100.0%</div></div>
-<div class="card">Average Latency<div class="value">5,400.42 ms</div></div>
-<div class="card">P95 Latency<div class="value">8,162.26 ms</div></div>
-<div class="card">Cost per Task<div class="value">N/A</div><small>Token usage not captured</small></div>
+<div class="card">Average Latency<div class="value">7,896.08 ms</div></div>
+<div class="card">P95 Latency<div class="value">17,415.43 ms</div></div>
+<div class="card">Total Tokens<div class="value">852</div></div>
+<div class="card">Input Tokens<div class="value">711</div></div>
+<div class="card">Output Tokens<div class="value">141</div></div>
+<div class="card">LLM Calls<div class="value">2</div></div>
+<div class="card">Cost per Task<div class="value">Not configured</div>
+<small>Verified model pricing required</small></div>
 </div>
+
 <h2>Evaluation Run Details</h2>
-<table><tr><th>Test</th><th>Result</th><th>Latency</th></tr><tr><td>EVAL-01</td><td>PASS</td><td>8,162.26 ms</td></tr><tr><td>EVAL-02</td><td>PASS</td><td>2,638.58 ms</td></tr></table>
-<p class="note">Total evaluations: 2 | Passed: 2 | Failed or other: 0</p>
-<p class="note">Cost is not reported because token usage and pricing have not yet been recorded. No estimated or fabricated cost is displayed.</p>
-</body></html>
+<table>
+<tr><th>Test</th><th>Result</th><th>Latency</th></tr>
+<tr><td>EVAL-01</td><td>PASS</td><td>8,162.26 ms</td></tr><tr><td>EVAL-02</td><td>PASS</td><td>2,638.58 ms</td></tr><tr><td>EVAL-01</td><td>PASS</td><td>17,415.43 ms</td></tr><tr><td>EVAL-02</td><td>PASS</td><td>9,274.72 ms</td></tr><tr><td>EVAL-01</td><td>PASS</td><td>7,202.81 ms</td></tr><tr><td>EVAL-02</td><td>PASS</td><td>2,682.66 ms</td></tr>
+</table>
+
+<p class="note">
+Total evaluations: 6 | Passed: 6 | Failed or other: 0
+</p>
+<p class="note">
+Token metrics reflect recorded LLM calls. They are not evaluation-run counts.
+Cost is not estimated because verified pricing has not been configured.
+</p>
+</body>
+</html>

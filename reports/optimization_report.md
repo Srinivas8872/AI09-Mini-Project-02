@@ -1,44 +1,68 @@
-﻿# AI09 Mini-Project 2 - Optimization Report
+﻿
+# AI09 Mini-Project 2 - Optimization Report
 
 ## 1. Latency Optimization: MCP Read-Only Result Cache
 
-Implemented a 10-second in-memory cache for identical `search_tickets` and
-`get_ticket` requests in the AI09 MCP bridge.
+Implemented a 10-second in-memory cache for identical search_tickets and get_ticket requests.
 
-### Benchmark Results
+### Fresh Benchmark Results
 
 | Metric | Result |
 |---|---:|
-| Uncached request | 2438.42 ms |
-| Cached request | 0.07 ms |
-| Observed latency reduction | 100.00% (rounded) |
+| Uncached request | 13,725.58 ms |
+| Cached request | 0.04 ms |
+| Approximate latency reduction | 99.9997% |
 
-The cached request reused the previous read-only result and avoided starting
-a new MCP server process.
+The cached request reused the previous read-only result instead of starting another MCP server process.
 
-### Trade-off
+### Trade-off and Security
 
-Cached ticket information may be up to 10 seconds old. Only read-only tools
-are cached. Write operations are not cached.
+- Cached results may be up to 10 seconds old.
+- Only read-only tools are cached.
+- Cache keys include tool arguments, including authenticated user identity.
+- Tool errors are not cached.
 
-## 2. Cost Optimization: Measurement Status
+## 2. Token and Cost Optimization: Prompt Reduction
 
-The current implementation does not capture model token usage or actual
-API cost per task. Therefore, a verified monetary cost reduction cannot
-yet be reported.
+Shortened the system prompt while preserving ticket accuracy, authorization, and safety instructions.
 
-The current MCP result cache reduces repeated backend work, but it does not
-by itself prove a reduction in LLM API cost.
+### Before and After Measurements
 
-## 3. Functional and Security Evidence
+| Metric | Before | After |
+|---|---:|---:|
+| Input tokens | 711 | 695 |
+| Output tokens | 141 | 139 |
+| Total tokens | 852 | 834 |
+| LLM calls | 2 | 2 |
 
-- Functional evaluations: 2/2 passed.
+Observed token reduction: 18 tokens per equivalent task (2.11%).
+
+The agent returned the same four open tickets after optimization.
+
+This demonstrates reduced token consumption and potential API-cost savings. Exact monetary savings are not claimed because verified model pricing has not been configured.
+
+## 3. Observability
+
+- Evaluation runs: 6
+- Passed evaluations: 6
+- Failed evaluations: 0
+- Success rate: 100%
+- Average evaluation latency: 7,896.08 ms
+- P95 evaluation latency: 17,415.43 ms
+- Token usage logging implemented.
+- Dashboard displays evaluation, latency, and token metrics.
+
+## 4. Functional and Security Evidence
+
+- Helpdesk agent successfully retrieves employee tickets through MCP tools.
 - Cross-user access test: passed.
 - Employee 11 was denied access to ticket 1, owned by employee 2.
-- Dashboard generated successfully.
+- Read-only caching preserves user-specific request arguments.
 
-## 4. Conclusion
+## 5. Conclusion
 
-The read-only MCP cache demonstrated a substantial reduction in repeated
-tool-call latency. Authorization remained enforced after the optimization.
-Actual model cost measurement remains a follow-up improvement.
+The project demonstrates MCP-based helpdesk automation, evaluation tracking, observability, read-only result caching, and prompt-token optimization.
+
+The latency benchmark demonstrated a substantial reduction in repeated MCP tool-call time. Prompt optimization reduced measured token consumption by 2.11% while preserving the observed response.
+
+Exact monetary cost savings remain unverified pending model pricing configuration.

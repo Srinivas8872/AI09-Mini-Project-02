@@ -1,0 +1,4 @@
+{"timestamp": "2026-12-14T11:12:36.022170+00:00", "model": "openai/gpt-oss-120b", "input_tokens": 249, "output_tokens": 52, "total_tokens": 301}
+{"timestamp": "2026-12-14T11:12:51.229178+00:00", "model": "openai/gpt-oss-120b", "input_tokens": 462, "output_tokens": 89, "total_tokens": 551}
+{"timestamp": "2026-12-14T11:20:14.019364+00:00", "model": "openai/gpt-oss-120b", "input_tokens": 241, "output_tokens": 50, "total_tokens": 291}
+{"timestamp": "2026-12-14T11:20:30.134856+00:00", "model": "openai/gpt-oss-120b", "input_tokens": 454, "output_tokens": 89, "total_tokens": 543}

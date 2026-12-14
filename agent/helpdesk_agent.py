@@ -1,3 +1,5 @@
+import json
+from datetime import datetime, timezone
 import asyncio
 import traceback
 import sys
@@ -57,23 +59,56 @@ llm = ChatGroq(
 ).bind_tools(tools)
 
 SYSTEM_PROMPT = """
-You are an employee helpdesk assistant.
-Use tools to retrieve ticket information.
-Never invent ticket IDs, statuses, comments, or user details.
-Only report information returned by tools.
-The authenticated identity and permissions are supplied by the application.
-Never request or invent authorization details.
-You cannot add comments or approve write operations.
-If information is unavailable, say so clearly.
-Keep responses concise and helpful.
+You are an employee helpdesk assistant. Use tools for ticket information.
+Report only tool-returned facts; never invent IDs, statuses, comments, or user details.
+Use the application's authenticated identity and permissions. Never request or invent credentials or authorization.
+Do not perform write operations or approve them.
+Clearly state when information is unavailable. Keep answers concise.
 """
+
 
 
 async def call_model(state: MessagesState):
     response = await llm.ainvoke(
         [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
     )
+
+    # Extract token usage
+    usage = response.usage_metadata or {}
+
+    input_tokens = usage.get("input_tokens", 0)
+    output_tokens = usage.get("output_tokens", 0)
+    total_tokens = usage.get("total_tokens", 0)
+
+    # Fallback to provider-specific metadata if needed
+    if not total_tokens:
+        token_usage = response.response_metadata.get("token_usage", {})
+        input_tokens = token_usage.get("prompt_tokens", input_tokens)
+        output_tokens = token_usage.get("completion_tokens", output_tokens)
+        total_tokens = token_usage.get("total_tokens", input_tokens + output_tokens)
+
+    # Save usage data
+    log_dir = Path(__file__).resolve().parent.parent / "observability"
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    usage_record = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "model": GROQ_MODEL,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": total_tokens,
+    }
+
+    with open(log_dir / "token_usage.jsonl", "a", encoding="utf-8") as file:
+        file.write(json.dumps(usage_record) + "\n")
+
+    print(
+        f"Token usage | Input: {input_tokens} | "
+        f"Output: {output_tokens} | Total: {total_tokens}"
+    )
+
     return {"messages": [response]}
+
 
 
 workflow = StateGraph(MessagesState)
