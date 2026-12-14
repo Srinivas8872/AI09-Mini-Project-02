@@ -1,0 +1,19 @@
+﻿name: AI09 Evaluation Checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  security-evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MCP
+        run: pip install "mcp==2.3.0"
+      - name: Check security evaluation source
+        run: python -m py_compile evals/test_security.py mcp/bridge.py
